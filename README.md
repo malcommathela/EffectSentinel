@@ -46,11 +46,20 @@ effect-sentinel check --contract effect-sentinel.yaml --format json
 effect-sentinel check --contract effect-sentinel.yaml --format sarif
 ~~~
 
-These commands describe the intended interface; they are not available until implemented.
+These commands describe the intended interface; they are not available until implemented. Only `--help` and `--version` are available so far. Invalid or unsupported invocations exit with code 2 (see `docs/technical-design.md` §10).
 
 ## Development
 
+Requires Node.js 22 or later.
+
 Read [AGENTS.md](AGENTS.md) before making changes. The technical design defines implementation phases and acceptance criteria.
+
+~~~sh
+npm install
+npm run build
+npm test
+npx effect-sentinel --help
+~~~
 
 ## Security
 
