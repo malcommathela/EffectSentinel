@@ -65,6 +65,8 @@ workflows:
       - duplicate_delivery
 ~~~
 
+Static rule ES001 is implemented: it traces the declared `operation_id` through supported handler shapes (bindings, destructuring, `Records` iteration, `JSON.parse(record.body)`) and flags derivation from delivery-specific SQS fields (`messageId`, `receiptHandle`, receive-count/time attributes). Custom wrappers and other untraceable derivations are reported as unverified, not safe. See `docs/technical-design.md` §7 for supported shapes and limits.
+
 A valid example lives at `test/fixtures/valid/minimal/effect-sentinel.yaml`. Fields from the design's illustrative example that no implemented phase consumes yet (`project`, `source`, `transport`, `effects`, `guarantees`, `invariants`, `aggregate_id`) are deliberately not in v1 and are rejected as unknown fields until their phase lands.
 
 ## Development
