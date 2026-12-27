@@ -315,7 +315,7 @@ effect-sentinel check --contract effect-sentinel.yaml --format sarif
 
 Potential options: format text/json/sarif, static-only, scenarios, strict. Do not add options until they have working semantics and tests.
 
-`validate [contract]` is implemented (Phase 1) with the v1 schema above; `check` is not yet implemented.
+`validate [contract]` is implemented (Phase 1) with the v1 schema above. `check [--contract <path>] [--format <text|json|sarif>]` is implemented (Phase 3): it runs the registered static rules, writes deterministic text/JSON/SARIF to stdout, and returns 1 when a blocking (`detected`) finding exists, 0 otherwise, and 2 for invalid contracts, unsupported invocations, or analysis errors. Report output contains no timestamps or environment data, and serializer output redacts secret-shaped values (`password=`, `token:`, `Bearer ...`, etc.) by default. SARIF includes only `detected`/`unverified` results; runtime-only findings (future scenario results) carry no fabricated source location.
 
 ### Exit codes
 

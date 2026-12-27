@@ -29,7 +29,7 @@ test("--version exits 0 and prints the package version", () => {
   assert.equal(result.stderr, "");
 });
 
-for (const args of [[], ["--bogus"], ["check"], ["--help", "extra"]]) {
+for (const args of [[], ["--bogus"], ["check", "--bogus"], ["--help", "extra"]]) {
   test(`invalid invocation ${JSON.stringify(args)} exits 2`, () => {
     const result = run(...args);
     assert.equal(result.status, 2);

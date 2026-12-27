@@ -37,7 +37,9 @@ Unsupported or ambiguous code is reported as **unverified**, not silently treate
 
 Early development. The MVP boundary, contract model, static rules, scenario model, and acceptance criteria are documented in [the technical design](docs/technical-design.md).
 
-## Planned CLI
+## CLI
+
+`validate` and `check` are implemented:
 
 ~~~sh
 effect-sentinel validate effect-sentinel.yaml
@@ -46,7 +48,7 @@ effect-sentinel check --contract effect-sentinel.yaml --format json
 effect-sentinel check --contract effect-sentinel.yaml --format sarif
 ~~~
 
-`validate` is implemented; the `check` commands describe the intended interface and are not available until implemented. Invalid contracts and unsupported invocations exit with code 2 (see `docs/technical-design.md` §10).
+`check` runs ES001 static analysis and writes deterministic text (default), JSON (`schemaVersion: 1`), or SARIF 2.1.0 output to stdout. Exit codes: 0 = no blocking findings, 1 = blocking findings, 2 = invalid contract, unsupported invocation, or analysis error. Unverified results do not fail the build by default and are never reported as passes in the report.
 
 ## Contract (v1, implemented subset)
 

@@ -46,6 +46,7 @@ export function createFinding(input: FindingInput): Finding {
 
 export function compareFindings(a: Finding, b: Finding): number {
   const ka = [
+    a.location ? 0 : 1,
     a.location?.file ?? "",
     a.location?.line ?? 0,
     a.location?.column ?? 0,
@@ -56,6 +57,7 @@ export function compareFindings(a: Finding, b: Finding): number {
     a.id,
   ];
   const kb = [
+    b.location ? 0 : 1,
     b.location?.file ?? "",
     b.location?.line ?? 0,
     b.location?.column ?? 0,
