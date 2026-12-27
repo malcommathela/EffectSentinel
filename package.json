@@ -1,0 +1,23 @@
+{
+  "name": "effect-sentinel",
+  "version": "0.1.0",
+  "description": "CI verifier for declared business-effect guarantees in TypeScript event-driven systems",
+  "type": "module",
+  "bin": {
+    "effect-sentinel": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
