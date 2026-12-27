@@ -21,6 +21,7 @@ export interface NormalizedWorkflow {
 
 export interface Contract {
   version: 1;
+  source: { tsconfig: string };
   workflows: NormalizedWorkflow[];
 }
 
@@ -36,7 +37,9 @@ export class ContractError extends Error {
 
 type RecordValue = Record<string, unknown>;
 
-const ROOT_KEYS = ["version", "workflows"];
+const ROOT_KEYS = ["version", "source", "workflows"];
+const SOURCE_KEYS = ["tsconfig"];
+const DEFAULT_TSCONFIG = "tsconfig.json";
 const WORKFLOW_KEYS = ["id", "handler", "identity", "scenarios"];
 const IDENTITY_KEYS = ["operation_id"];
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -123,6 +126,32 @@ export function parseContract(source: string, contractDir: string, displayPath: 
     diag(["version"], "version", `missing required field "version"`);
   } else if (data.version !== 1) {
     diag(["version"], "version", `unsupported version ${JSON.stringify(data.version)}: expected 1`);
+  }
+
+  let tsconfig = DEFAULT_TSCONFIG;
+  if ("source" in data) {
+    if (!isRecord(data.source)) {
+      diag(["source"], "source", `"source" must be a mapping`);
+    } else {
+      checkKeys(data.source, SOURCE_KEYS, ["source"], "source");
+      const raw = requiredString(data.source, "tsconfig", ["source"], "source");
+      if (raw === undefined) {
+        tsconfig = "";
+      } else {
+        const resolved = resolve(contractDir, raw);
+        let isFile = false;
+        try {
+          isFile = existsSync(resolved) && statSync(resolved).isFile();
+        } catch {
+          isFile = false;
+        }
+        if (!isFile) {
+          diag(["source", "tsconfig"], "source.tsconfig", `tsconfig file not found "${raw}" (resolved to ${resolved})`);
+        } else {
+          tsconfig = relative(contractDir, resolved).split(sep).join("/");
+        }
+      }
+    }
   }
 
   const workflows: NormalizedWorkflow[] = [];
@@ -229,5 +258,5 @@ export function parseContract(source: string, contractDir: string, displayPath: 
   if (errors.length > 0) {
     throw new ContractError(errors);
   }
-  return { version: 1, workflows };
+  return { version: 1, source: { tsconfig }, workflows };
 }
