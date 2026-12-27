@@ -1,4 +1,5 @@
 import { sortFindings, type Finding } from "./findings.js";
+import type { ScenarioResult } from "./scenarios.js";
 
 export type ReportFormat = "text" | "json" | "sarif";
 
@@ -9,12 +10,20 @@ export interface ReportSummary {
   total: number;
 }
 
+export interface ReportScenario {
+  workflow: string;
+  scenario: string;
+  status: ScenarioResult["status"];
+  trace: ScenarioResult["trace"];
+}
+
 export interface Report {
   schemaVersion: 1;
   tool: { name: string; version: string };
   contract: { path: string; workflows: number };
   summary: ReportSummary;
   findings: Finding[];
+  scenarios: ReportScenario[];
 }
 
 interface RuleMetadata {
@@ -29,6 +38,18 @@ const RULE_METADATA: Record<string, RuleMetadata> = {
     shortDescription: "Handler could not be resolved for analysis",
     fullDescription:
       "The configured handler export could not be resolved to a supported function shape, so static rule evaluation was not performed for that workflow.",
+  },
+  SC001: {
+    name: "DuplicateDeliveryEffect",
+    shortDescription: "Duplicate delivery produced multiple provider effects",
+    fullDescription:
+      "Invoking the handler with duplicate deliveries of one logical operation produced more than one distinct provider effect, keyed inconsistently.",
+  },
+  SC002: {
+    name: "AmbiguousOutcomeRecovery",
+    shortDescription: "Recovery after commit-then-timeout used a different provider key",
+    fullDescription:
+      "After the provider committed and then timed out, recovery used a different provider operation key, creating a second logical effect for the same operation.",
   },
   ES001: {
     name: "UnstableOperationIdentity",
@@ -59,6 +80,7 @@ export function buildReport(
   contractPath: string,
   workflowCount: number,
   toolVersion: string,
+  scenarioResults: readonly ScenarioResult[] = [],
 ): Report {
   const sorted = sortFindings(findings);
   const summary: ReportSummary = { detected: 0, unverified: 0, passed: 0, total: sorted.length };
@@ -71,6 +93,12 @@ export function buildReport(
     contract: { path: redact(contractPath), workflows: workflowCount },
     summary,
     findings: sorted.map(redactFinding),
+    scenarios: scenarioResults.map((result) => ({
+      workflow: result.workflow,
+      scenario: result.scenario,
+      status: result.status,
+      trace: result.trace.map((event) => ({ ...event, detail: redact(event.detail) })),
+    })),
   };
 }
 
@@ -91,6 +119,12 @@ export function toTextReport(report: Report): string {
     }
     if (finding.remediation) {
       lines.push(`  remediation: ${finding.remediation}`);
+    }
+  }
+  for (const scenario of report.scenarios) {
+    lines.push(`Scenario ${scenario.scenario} [${scenario.status}] workflow=${scenario.workflow}`);
+    for (const event of scenario.trace) {
+      lines.push(`  #${event.seq} [${event.tick}] ${event.type} ${event.detail}`);
     }
   }
   return `${lines.join("\n")}\n`;
@@ -127,6 +161,7 @@ export function toJsonReport(report: Report): string {
     contract: report.contract,
     summary: report.summary,
     findings: report.findings.map(serializeFinding),
+    scenarios: report.scenarios,
   };
   return `${JSON.stringify(payload, null, 2)}\n`;
 }

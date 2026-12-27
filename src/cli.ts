@@ -5,6 +5,7 @@ import { AnalysisError, analyzeContract } from "./analysis.js";
 import { ContractError, parseContract, type Contract } from "./contract.js";
 import { ES001_RULES } from "./es001.js";
 import { buildReport, serializeReport, type ReportFormat } from "./reporting.js";
+import { runScenarios } from "./scenarios.js";
 
 const VERSION = "0.1.0";
 
@@ -101,12 +102,17 @@ if (args.length === 1 && args[0] === "--help") {
     const contract = loadContract(contractArg);
     if (contract) {
       try {
-        const findings = analyzeContract(
-          contract,
-          dirname(resolve(contractArg)),
-          ES001_RULES,
+        const contractDir = dirname(resolve(contractArg));
+        const findings = analyzeContract(contract, contractDir, ES001_RULES);
+        const scenarioResults = await runScenarios(contract, contractDir);
+        findings.push(...scenarioResults.flatMap((result) => result.findings));
+        const report = buildReport(
+          findings,
+          contractArg,
+          contract.workflows.length,
+          VERSION,
+          scenarioResults,
         );
-        const report = buildReport(findings, contractArg, contract.workflows.length, VERSION);
         process.stdout.write(serializeReport(report, format));
         process.exitCode = report.summary.detected > 0 ? 1 : 0;
       } catch (error) {

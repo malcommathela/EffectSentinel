@@ -67,6 +67,10 @@ workflows:
       - duplicate_delivery
 ~~~
 
+## Scenarios
+
+`check` also runs the scenarios declared on each workflow (`duplicate_delivery`, `provider_commit_then_timeout`) when the handler is explicitly instrumented for it: the configured handler module is loaded and called as `handler(event, deps)` with a fake provider (`deps.provider.capture({ key, operation })`), a deterministic logical clock (`deps.clock.now()`), and deterministic synthetic IDs (`deps.ids.next()`). The runner delivers synthetic SQS events whose body carries the contract's declared operation ID. Duplicate delivery uses distinct message IDs with the same operation ID; the timeout scenario makes the fake provider commit and then throw `ProviderTimeoutError` once (modelled distinctly from a pre-commit failure). Handlers that never call the provider, fail to load, or declare unimplemented scenarios (`concurrent_duplicate`, `partial_batch_failure`, `out_of_order_event`) are reported **unverified**, never passed. Results include ordered, redacted traces in text/JSON output; scenario findings carry no fabricated source locations in SARIF. No real providers, credentials, network, or PostgreSQL are involved — the fake provider models key-based deduplication only and does not prove real provider behavior.
+
 Static rule ES001 is implemented: it traces the declared `operation_id` through supported handler shapes (bindings, destructuring, `Records` iteration, `JSON.parse(record.body)`) and flags derivation from delivery-specific SQS fields (`messageId`, `receiptHandle`, receive-count/time attributes). Custom wrappers and other untraceable derivations are reported as unverified, not safe. See `docs/technical-design.md` §7 for supported shapes and limits.
 
 A valid example lives at `test/fixtures/valid/minimal/effect-sentinel.yaml`. Fields from the design's illustrative example that no implemented phase consumes yet (`project`, `source`, `transport`, `effects`, `guarantees`, `invariants`, `aggregate_id`) are deliberately not in v1 and are rejected as unknown fields until their phase lands.
