@@ -264,6 +264,14 @@ The application wires its handler to supplied adapters. The runner controls deli
 
 The first release needs a small example integration demonstrating adapter seams, not a universal instrumentation framework. If an application cannot expose the required seams, report the scenario as unverified.
 
+### Implemented scenario runner (Phase 4)
+
+`check` runs declared scenarios after static analysis. Only the explicitly configured handler module is loaded (never during `validate` or static analysis), and it is invoked as `handler(event, deps)` where `deps` provides a fake key-deduplicating provider (`capture({ key, operation })`), a logical tick clock, and sequential synthetic IDs — no wall-clock time, randomness, sleeps, network, or credentials. Synthetic events carry the contract's declared operation ID in both the event shape at the declared path and the parsed `Records[0].body`; duplicate delivery varies only the delivery-specific fields.
+
+- `duplicate_delivery` (`SC001`): two deliveries of one logical operation must produce one distinct provider key.
+- `provider_commit_then_timeout` (`SC002`): the fake provider commits the first capture and then throws once; recovery must reuse the same key (retry/reconcile), producing one distinct key. This fault is modelled distinctly from a pre-commit provider failure, which the fake does not inject.
+- Declared but unimplemented scenarios (`concurrent_duplicate`, `partial_batch_failure`, `out_of_order_event`), handlers that cannot be loaded, and handlers that never call the provider are `unverified`. Traces are ordered (`seq`/`tick`) and redacted; scenario findings have no source location. PostgreSQL adapters are not yet implemented: no scenario currently requires a database, so none is added. The fake provider models deduplication by key only; results do not prove real provider behavior.
+
 ## 9. Finding and report model
 
 A finding has a stable machine-readable shape:
