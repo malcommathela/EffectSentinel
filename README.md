@@ -92,6 +92,16 @@ npx effect-sentinel --help
 
 Static analysis must not execute application code. Dynamic scenarios must run only in an isolated test environment with fake external providers and test credentials. Never point scenarios at production systems or real payment providers.
 
+## CI (Chainguard Checks)
+
+`.chainguard/ci.yaml` defines one presubmit check (`test`) that installs dependencies with `npm ci`, builds, and runs the full test suite in a fresh microVM (Node.js 22 + npm), with network egress limited to `registry.npmjs.org` and a 15-minute timeout. No services are required: the test suite uses no database or external systems. The configuration passes the official offline validator:
+
+~~~sh
+chainctl checks validate .
+~~~
+
+Running the check on Chainguard's hosted plane additionally requires a Chainguard organization linked to this repository (`chainctl develop init` plus installing the Chainguard GitHub App); until then the file is inert and local development is unaffected. See `docs/technical-design.md` §12.
+
 ## License
 
 No license has been selected yet. Until one is added, this repository does not grant an open-source license.

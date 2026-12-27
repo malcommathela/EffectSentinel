@@ -368,6 +368,12 @@ Implementation sequence:
 
 Do not add speculative CI configuration before commands, packages, and services are verified. Do not enable broad network egress. Pin external images by digest if needed.
 
+### Implemented configuration (Phase 5)
+
+`.chainguard/ci.yaml` is implemented per the official Chainguard Checks configuration reference (docs.chainguard.dev/docs/chainguard/checks/configuration, including its Node.js example): `version: 1`, `environment.packages: [nodejs-22, npm]`, and a single `test` check whose steps run `npm ci`, `npm run build`, and `npm test` in one VM, with `network.egress: [registry.npmjs.org]` and a 15-minute timeout. No services are declared because the implemented test suite needs no database or external system. The file passes the official validator: `chainctl checks validate .` prints `ok: the document lowers` (chainctl downloaded from dl.enforce.dev; validation is offline and needs no account).
+
+Not yet done — external blocker: executing the check on Chainguard's hosted plane requires an interactive `chainctl develop init` sign-in that creates/links a Chainguard organization and installs the Chainguard GitHub App on this repository. In the non-interactive environment where this was implemented there is no Chainguard session (`chainctl auth status` reports no credentials, and `chainctl checks run` fails with the same error), so no hosted run was executed and no result is claimed. Until the account is linked the configuration is inert; local `npm ci`/`npm run build`/`npm test` remain the working quality gates. Once linked, run `chainctl checks run . --watch` (advisory, committed tree) or push a PR to trigger the presubmit gate.
+
 ## 13. Implementation plan
 
 Work in small, independently testable increments. Do not implement later phases as placeholders.
