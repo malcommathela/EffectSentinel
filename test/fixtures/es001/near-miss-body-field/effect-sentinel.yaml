@@ -1,0 +1,8 @@
+version: 1
+source:
+  tsconfig: tsconfig.json
+workflows:
+  - id: capture-order-payment
+    handler: src/handlers/capture.ts:handler
+    identity:
+      operation_id: event.data.messageId

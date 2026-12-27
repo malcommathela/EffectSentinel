@@ -231,7 +231,7 @@ export function createAnalysis(contract: Contract, contractDir: string): Analysi
   return context;
 }
 
-export function analyzeContract(contract: Contract, contractDir: string): Finding[] {
+export function analyzeContract(contract: Contract, contractDir: string, rules: readonly Rule[] = RULES): Finding[] {
   const context = createAnalysis(contract, contractDir);
   const findings: Finding[] = [];
   for (const workflow of contract.workflows) {
@@ -239,7 +239,7 @@ export function analyzeContract(contract: Contract, contractDir: string): Findin
     if (!handler) continue;
     findings.push(...handler.problems);
     if (handler.problems.length === 0) {
-      for (const rule of RULES) {
+      for (const rule of rules) {
         findings.push(...rule(context, handler));
       }
     }
