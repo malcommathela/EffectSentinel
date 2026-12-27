@@ -1,0 +1,61 @@
+# EffectSentinel
+
+**Verify the business effects your event-driven systems promise.**
+
+EffectSentinel is a CI verification tool for correctness risks in asynchronous business workflows: duplicate delivery, retries, concurrent processing, partial failures, out-of-order events, and ambiguous external outcomes.
+
+It focuses on business-effect correctness, not merely the presence of an idempotency key.
+
+## Initial scope
+
+- TypeScript / Node.js handlers
+- AWS SQS and Lambda event-processing semantics
+- PostgreSQL-backed business state
+- External effects represented through explicit, testable adapters
+
+The core is a standalone CLI. Chainguard Checks is the first CI execution target, not a runtime dependency.
+
+## What it does
+
+1. Validates a versioned business-effect contract.
+2. Analyses supported TypeScript code using the TypeScript Compiler API.
+3. Runs deterministic scenarios against explicitly instrumented handlers and adapters.
+4. Reports findings with evidence, source locations, or reproducible traces.
+5. Returns stable exit codes and machine-readable output for CI.
+
+## What it does not claim
+
+- Exactly-once delivery or execution.
+- Correctness of arbitrary external systems.
+- Transparent support for arbitrary database clients or HTTP libraries.
+- That an SQS message ID is a stable business-operation ID.
+- That unsupported code is safe merely because no rule matched.
+
+Unsupported or ambiguous code is reported as **unverified**, not silently treated as safe.
+
+## Project status
+
+Early development. The MVP boundary, contract model, static rules, scenario model, and acceptance criteria are documented in [the technical design](docs/technical-design.md).
+
+## Planned CLI
+
+~~~sh
+effect-sentinel validate effect-sentinel.yaml
+effect-sentinel check --contract effect-sentinel.yaml
+effect-sentinel check --contract effect-sentinel.yaml --format json
+effect-sentinel check --contract effect-sentinel.yaml --format sarif
+~~~
+
+These commands describe the intended interface; they are not available until implemented.
+
+## Development
+
+Read [AGENTS.md](AGENTS.md) before making changes. The technical design defines implementation phases and acceptance criteria.
+
+## Security
+
+Static analysis must not execute application code. Dynamic scenarios must run only in an isolated test environment with fake external providers and test credentials. Never point scenarios at production systems or real payment providers.
+
+## License
+
+No license has been selected yet. Until one is added, this repository does not grant an open-source license.
