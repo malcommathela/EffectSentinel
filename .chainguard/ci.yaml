@@ -1,0 +1,15 @@
+version: 1
+environment:
+  packages: [nodejs-22, npm]
+checks:
+  test:
+    steps:
+      - name: install
+        cmd: npm ci
+      - name: build
+        cmd: npm run build
+      - name: test
+        cmd: npm test
+    timeout: 15m
+    network:
+      egress: [registry.npmjs.org]
