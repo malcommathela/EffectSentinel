@@ -18,6 +18,7 @@ test("--help exits 0 and prints usage", () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Usage: effect-sentinel/);
   assert.match(result.stdout, /--version/);
+  assert.match(result.stdout, /validate \[contract\]/);
   assert.equal(result.stderr, "");
 });
 
@@ -28,7 +29,7 @@ test("--version exits 0 and prints the package version", () => {
   assert.equal(result.stderr, "");
 });
 
-for (const args of [[], ["--bogus"], ["validate"], ["--help", "extra"]]) {
+for (const args of [[], ["--bogus"], ["check"], ["--help", "extra"]]) {
   test(`invalid invocation ${JSON.stringify(args)} exits 2`, () => {
     const result = run(...args);
     assert.equal(result.status, 2);

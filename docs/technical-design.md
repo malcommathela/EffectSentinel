@@ -177,6 +177,28 @@ workflows:
 
 Derive the final schema from implemented capabilities and tests. Do not implement illustrative fields before the corresponding analysis/scenario exists.
 
+### Implemented v1 schema (Phase 1)
+
+The illustrative example above is **not** the v1 schema. Phase 1 implements only the subset the first static rule (ES001) consumes, plus scenario names, which validation can check without a runner:
+
+~~~yaml
+version: 1
+workflows:
+  - id: capture-order-payment
+    handler: src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.paymentOperationId
+    scenarios:
+      - duplicate_delivery
+~~~
+
+- `version` is required and must be the integer `1`.
+- `workflows` is a required non-empty array. Each workflow requires a unique `id`, a `handler` reference in `<path>:<exportName>` form, and `identity.operation_id`, a narrow dot-separated property path of identifiers (no expressions, brackets, or calls). `scenarios` is optional, defaults to empty, and each entry must be one of `duplicate_delivery`, `concurrent_duplicate`, `provider_commit_then_timeout`, `partial_batch_failure`, `out_of_order_event`, without duplicates.
+- Handler paths resolve relative to the contract file. Validation checks that the handler file exists; resolving the named export belongs to Phase 2 static analysis. Handler code is never imported or executed during validation.
+- Unknown fields at any level are errors, so the deferred illustrative fields (`project`, `source`, `transport`, `effects`, `guarantees`, `invariants`, `identity.aggregate_id`) are rejected rather than ignored until the phase that consumes them lands. Guarantee and adapter semantics are likewise deferred to the rules that evaluate them.
+- Diagnostics carry the contract path, line/column where the YAML parser exposes a node range, and a YAML field path (for example `workflows[0].identity.operation_id`). Invalid contracts exit with code 2.
+- Normalized contracts preserve document order, resolve handler files to contract-relative POSIX paths, and expose `operation_id` as `operationId`; identical input produces identical output.
+
 ## 7. Static analysis
 
 Use the TypeScript Compiler API. Build a Program, resolve symbols and types where possible, and inspect AST nodes. Regex must not be the basis of correctness rules.
@@ -288,6 +310,8 @@ effect-sentinel check --contract effect-sentinel.yaml --format sarif
 ~~~
 
 Potential options: format text/json/sarif, static-only, scenarios, strict. Do not add options until they have working semantics and tests.
+
+`validate [contract]` is implemented (Phase 1) with the v1 schema above; `check` is not yet implemented.
 
 ### Exit codes
 

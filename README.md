@@ -46,7 +46,24 @@ effect-sentinel check --contract effect-sentinel.yaml --format json
 effect-sentinel check --contract effect-sentinel.yaml --format sarif
 ~~~
 
-These commands describe the intended interface; they are not available until implemented. Only `--help` and `--version` are available so far. Invalid or unsupported invocations exit with code 2 (see `docs/technical-design.md` §10).
+`validate` is implemented; the `check` commands describe the intended interface and are not available until implemented. Invalid contracts and unsupported invocations exit with code 2 (see `docs/technical-design.md` §10).
+
+## Contract (v1, implemented subset)
+
+`effect-sentinel validate [contract]` (default `effect-sentinel.yaml`) parses YAML and rejects unknown fields, unsupported versions, duplicate workflow IDs, unresolved handler files, invalid identity property paths, and unsupported scenario names. Paths resolve relative to the contract file. Handler code is never imported or executed during validation.
+
+~~~yaml
+version: 1
+workflows:
+  - id: capture-order-payment
+    handler: src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.paymentOperationId
+    scenarios:
+      - duplicate_delivery
+~~~
+
+A valid example lives at `test/fixtures/valid/minimal/effect-sentinel.yaml`. Fields from the design's illustrative example that no implemented phase consumes yet (`project`, `source`, `transport`, `effects`, `guarantees`, `invariants`, `aggregate_id`) are deliberately not in v1 and are rejected as unknown fields until their phase lands.
 
 ## Development
 

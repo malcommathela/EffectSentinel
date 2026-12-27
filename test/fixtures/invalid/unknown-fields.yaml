@@ -1,0 +1,11 @@
+version: 1
+project:
+  name: orders
+workflows:
+  - id: capture-order-payment
+    handler: ../valid/minimal/src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.paymentOperationId
+      aggregate_id: event.data.orderId
+    guarantees:
+      duplicate_suppression: required

@@ -1,0 +1,2 @@
+workflows:
+  - id: capture-order-payment

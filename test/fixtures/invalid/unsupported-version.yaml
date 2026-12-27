@@ -1,0 +1,6 @@
+version: 2
+workflows:
+  - id: capture-order-payment
+    handler: ../valid/minimal/src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.paymentOperationId
