@@ -1,0 +1,13 @@
+version: 1
+workflows:
+  - id: capture-order-payment
+    handler: src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.paymentOperationId
+    scenarios:
+      - duplicate_delivery
+      - partial_batch_failure
+  - id: refund-order-payment
+    handler: src/handlers/capture-payment.ts:handler
+    identity:
+      operation_id: event.data.refundId
