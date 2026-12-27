@@ -54,6 +54,8 @@ effect-sentinel check --contract effect-sentinel.yaml --format sarif
 
 ~~~yaml
 version: 1
+source:
+  tsconfig: tsconfig.json
 workflows:
   - id: capture-order-payment
     handler: src/handlers/capture-payment.ts:handler

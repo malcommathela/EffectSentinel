@@ -183,6 +183,8 @@ The illustrative example above is **not** the v1 schema. Phase 1 implements only
 
 ~~~yaml
 version: 1
+source:
+  tsconfig: tsconfig.json
 workflows:
   - id: capture-order-payment
     handler: src/handlers/capture-payment.ts:handler
@@ -191,6 +193,8 @@ workflows:
     scenarios:
       - duplicate_delivery
 ~~~
+
+- `source.tsconfig` is optional (default `tsconfig.json`, resolved relative to the contract file; an explicitly configured file must exist). Phase 2 builds the TypeScript Program from it. Unresolved handler exports and unsupported handler shapes produce `ES000` unverified findings rather than passes.
 
 - `version` is required and must be the integer `1`.
 - `workflows` is a required non-empty array. Each workflow requires a unique `id`, a `handler` reference in `<path>:<exportName>` form, and `identity.operation_id`, a narrow dot-separated property path of identifiers (no expressions, brackets, or calls). `scenarios` is optional, defaults to empty, and each entry must be one of `duplicate_delivery`, `concurrent_duplicate`, `provider_commit_then_timeout`, `partial_batch_failure`, `out_of_order_event`, without duplicates.

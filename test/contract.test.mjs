@@ -38,6 +38,7 @@ test("valid contract parses into a deterministic normalized structure", async ()
   const source = readFileSync(validContract, "utf8");
   const expected = {
     version: 1,
+    source: { tsconfig: "tsconfig.json" },
     workflows: [
       {
         id: "capture-order-payment",
